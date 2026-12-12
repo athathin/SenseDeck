@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="SenseDeck.Tests/SenseDeck.Tests.csproj" />
+  <Project Path="SenseDeck/SenseDeck.csproj" />
+</Solution>
