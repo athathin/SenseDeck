@@ -3,6 +3,16 @@
 What changed in each version of SenseDeck. The newest version is always on the
 [releases page](https://github.com/athathin/SenseDeck/releases/latest), and SenseDeck installs it by itself (Settings › Updates).
 
+## 0.1.2 (13 Dec 2026)
+
+Bug fixes:
+- **Drive health** no longer mistakes an NVMe drive's wear for bad sectors. NVMe drives number their health readings
+  differently from SATA drives, so the daily check read "5 % used" as "5 reallocated sectors" and would have warned
+  "has more bad sectors" as the drive wore by another percent.
+- The daily drive check now does see an NVMe drive's media errors and critical warning (it was looking them up by a
+  name it never stored, so they always read 0).
+- The tray menu's highlight sits evenly inside the menu (it leaned to one side), lined up with the separators.
+
 ## 0.1.1 (13 Dec 2026)
 
 Bug fixes:

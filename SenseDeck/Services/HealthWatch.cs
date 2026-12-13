@@ -85,7 +85,7 @@ internal static class HealthWatch
                 var values = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
                 try
                 {
-                    foreach (var a in d.Attributes) values[a.Id > 0 ? $"{a.Id:X2}" : a.Name] = a.Value;
+                    foreach (var a in d.Attributes) values[a.Id > 0 ? $"{a.Id:X2} {a.Name}" : a.Name] = a.Value;
                 }
                 catch (Exception e) { Log.Write(e, "SMART " + d.Name); }
                 return values;
@@ -99,27 +99,33 @@ internal static class HealthWatch
         var list = new List<DriveHealth>();
         foreach (var drive in s.Hardware.Where(h => h.Group == Group.Drive))
         {
-            var values = smart.GetValueOrDefault(drive.Id) ?? [];
-            long V(params string[] keys)
-            {
-                foreach (var k in keys)
-                    if (values.FirstOrDefault(x => x.Key.Contains(k, StringComparison.OrdinalIgnoreCase)).Value is var v and > 0) return (long)v;
-                return 0;
-            }
-            list.Add(new DriveHealth
-            {
-                Name = drive.Name,
-                Life = s.Sensors.FirstOrDefault(x => x.HardwareId == drive.Id && x.Name == "Life")?.Value,
-                MediaErrors = V("Media Errors", "Media and Data Integrity"),
-                CriticalWarning = V("Critical Warning"),
-                Reallocated = values.TryGetValue("05", out var r) ? (long)r : 0,
-                Pending = values.TryGetValue("C5", out var p) ? (long)p : 0
-            });
+            var health = FromSmart(smart.GetValueOrDefault(drive.Id) ?? []);
+            health.Name = drive.Name;
+            health.Life = s.Sensors.FirstOrDefault(x => x.HardwareId == drive.Id && x.Name == "Life")?.Value;
+            list.Add(health);
         }
         return list;
     }
 
     /// <summary>What got worse from one day's numbers to the next (pure, tested).</summary>
+    /// <summary>
+    /// The SMART values that matter, from "id name" → value (pure, tested). Looked up by name: NVMe drives number their
+    /// health log in order, so their 05 is "Percentage Used" (wear), not SATA's 05 "Reallocated Sectors Count".
+    /// </summary>
+    public static DriveHealth FromSmart(IReadOnlyDictionary<string, double> values)
+    {
+        long V(Func<string, bool> match) => values.FirstOrDefault(x => match(x.Key)).Value is var v and > 0 ? (long)v : 0;
+        bool Has(string key, string id, string word) =>
+            key.StartsWith(id + " ", StringComparison.OrdinalIgnoreCase) && key.Contains(word, StringComparison.OrdinalIgnoreCase);
+        return new DriveHealth
+        {
+            MediaErrors = V(k => k.Contains("Media Errors", StringComparison.OrdinalIgnoreCase) || k.Contains("Media and Data Integrity", StringComparison.OrdinalIgnoreCase)),
+            CriticalWarning = V(k => k.Contains("Critical Warning", StringComparison.OrdinalIgnoreCase)),
+            Reallocated = V(k => Has(k, "05", "Realloc")),
+            Pending = V(k => Has(k, "C5", "Pending"))
+        };
+    }
+
     public static List<HealthWarning> Compare(HealthDay before, HealthDay now)
     {
         var list = new List<HealthWarning>();
