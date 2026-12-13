@@ -75,8 +75,6 @@ internal static class Picks
 
     public static SensorView? BatteryCharge(Snapshot s, HardwareView b) => Of(s, b.Id, SensorType.Level, "Charge Level");
     public static SensorView? BatteryRate(Snapshot s, HardwareView b) => Of(s, b.Id, SensorType.Power, "Charge/Discharge Rate");
-    public static SensorView? BatteryWear(Snapshot s, HardwareView b) => Of(s, b.Id, SensorType.Level, "Degradation Level");
-
     /// <summary>Download and upload speed over all connected adapters (bytes a second).</summary>
     public static (float Down, float Up) Network(Snapshot s) =>
         (s.Sensors.Where(x => x.Group == Group.Network && x.Name == "Download Speed").Sum(x => x.Value ?? 0),

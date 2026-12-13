@@ -1,7 +1,18 @@
 # Changelog
 
 What changed in each version of SenseDeck. The newest version is always on the
-[releases page](https://github.com/athathin/SenseDeck/releases/latest), and SenseDeck installs it by itself (Settings › Updates).
+[releases page](https://github.com/athathin/SenseDeck/releases/latest), and SenseDeck installs it by itself (Settings › System).
+
+## 0.2.0 (13 Dec 2026)
+
+New:
+- A light theme. Settings › Appearance picks Dark, Light or Follow Windows; the new look comes with the next start
+  (Restart now does it at once). The title bar and the tray menu follow it too.
+- Settings are a window of their own, laid out like GameDeck's: sections on the left (General, Sensors, Power, Games and health, Overlay and Logging),
+  then Appearance, System and Support, the same in every Deck app.
+- Uninstall in Settings › System. With AppDeck installed it does it (and keeps its list right); without it, SenseDeck removes
+  itself: its shortcuts and start-up entry go, and its folder (and, if you tick it, its data) go to the Recycle Bin.
+- Settings › Support: Donate with PayPal, the GitHub page, and Report a problem.
 
 ## 0.1.3 (13 Dec 2026)
 

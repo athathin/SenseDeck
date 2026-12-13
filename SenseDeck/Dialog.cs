@@ -101,13 +101,6 @@ internal sealed class Dialog : Window
     public static bool Confirm(Window? owner, string title, string message, string yes) =>
         new Dialog(owner, title, message, [yes], "Cancel", "DangerFillButton").ShowDialog() == true;
 
-    /// <summary>Asks to pick one of the buttons (the last one is the main one); -1 = Cancel.</summary>
-    public static int Choose(Window? owner, string title, string message, params string[] buttons)
-    {
-        var d = new Dialog(owner, title, message, buttons, "Cancel", "AccentButton", width: 440);
-        return d.ShowDialog() == true ? d._picked : -1;
-    }
-
     /// <summary>Asks for a line of text; null when cancelled (or empty, unless <paramref name="allowEmpty"/>).</summary>
     public static string? Ask(Window? owner, string title, string message, string initial, string yes, bool allowEmpty = false)
     {

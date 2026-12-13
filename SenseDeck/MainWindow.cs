@@ -67,7 +67,7 @@ internal sealed partial class MainWindow : Window
             if (!IsVisible) SaveSize();
             else if (Sensors.Ready) OnReading(Sensors.Current);
         };
-        Loaded += (_, _) => Go(Pages.Any(p => p.Page == s.Page) || s.Page == "settings" ? s.Page : "overview");
+        Loaded += (_, _) => Go(Pages.Any(p => p.Page == s.Page) ? s.Page : "overview");
     }
 
     private void SaveSize() => Store.Update(x =>
@@ -194,6 +194,12 @@ internal sealed partial class MainWindow : Window
     /// <summary>Opens a page (and on the Graphs page, adds a sensor to it).</summary>
     public void Go(string page, string? sensor = null)
     {
+        if (page == "settings")
+        {
+            // (the settings are a window of their own, the same in every Deck app)
+            ShowSettings();
+            return;
+        }
         if (page != "graphs" || sensor is not null) _graphWindow = null;
         _page = page;
         if (Store.Current.Page != page) Store.Update(x => x.Page = page);
@@ -218,12 +224,10 @@ internal sealed partial class MainWindow : Window
             "battery" => BatteryPage(),
             "games" => GamesPage(),
             "stress" => StressPage(),
-            "settings" => SettingsPage(),
             _ => OverviewPage()
         };
         _title.Text = page switch
         {
-            "settings" => "Settings",
             _ => Pages.FirstOrDefault(p => p.Page == page).Label ?? "Overview"
         };
         _body.Content = content;
@@ -233,16 +237,10 @@ internal sealed partial class MainWindow : Window
     /// <summary>A new reading (from App, while the window shows).</summary>
     public void OnReading(Snapshot s) => _update?.Invoke(s);
 
-    /// <summary>The overlay went on or off (tray, hotkey): the Settings page's switch follows.</summary>
-    public void OverlayChanged()
-    {
-        if (_page == "settings" && IsVisible) Go("settings");
-    }
+    /// <summary>The overlay went on or off (tray, hotkey): the settings' switch follows.</summary>
+    public void OverlayChanged() => DeckUpdates.SettingsKit.Refresh();
 
-    public void LoggingChanged()
-    {
-        if (_page == "settings" && IsVisible) Go("settings");
-    }
+    public void LoggingChanged() => DeckUpdates.SettingsKit.Refresh();
 
     /// <summary>A page in a scroll viewer with the usual margins.</summary>
     private static ScrollViewer Scroll(UIElement content) => new()
