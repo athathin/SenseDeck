@@ -11,8 +11,9 @@ namespace SenseDeck;
 internal sealed record Series(string Id, string Name, Brush Brush, IReadOnlyList<Point> Points);
 
 /// <summary>
-/// A time chart of one kind of unit (temperatures, loads, power, …): grid and labels, a line per sensor (minute data also gets a faint
-/// band from lowest to highest), gaps where nothing was read, and the values under the mouse.
+/// A time chart of one kind of unit (temperatures, loads, power, …): grid and labels, a line per sensor, gaps where nothing was read,
+/// and the values under the mouse (with a minute's lowest and highest). The lowest-to-highest bands were left out: overlapping, with a
+/// single spiky minute drawn as a big triangle, they made the lines hard to read.
 /// </summary>
 internal sealed class Chart : FrameworkElement
 {
@@ -51,7 +52,9 @@ internal sealed class Chart : FrameworkElement
     public void Set(string kind, IReadOnlyList<Series> series, DateTime from, DateTime to)
     {
         _kind = kind;
-        _series = series;
+        // a chart with minute history shows every line by the minute: the readings of the last hour (one a second, spiky)
+        // next to the minutes' averages looked like two different graphs
+        _series = series.Any(x => x.Points.Any(IsMinute)) ? series.Select(x => x with { Points = ByMinute(x.Points) }).ToList() : series;
         _from = from;
         _to = to;
         InvalidateVisual();
@@ -128,20 +131,10 @@ internal sealed class Chart : FrameworkElement
         {
             if (s.Points.Count == 0) continue;
             var buckets = Bucket(s.Points, _from, span, columns);
-            // the gap that breaks a line: three times the usual distance between points, at least 2 columns
+            // the gap that breaks a line (nothing was read: SenseDeck or the PC was off): over 2.5 times the usual distance
+            // between points (by the minute: a minute missing still joins, two don't), never under 10 s, at least 2 columns
             var typical = Typical(s.Points);
-            // minute history next to per-second readings must still join: never under 2.5 minutes
-            var gapColumns = Math.Max(2, Math.Max(typical * 3, 150) / span * columns);
-            var aggregated = s.Points.Any(p => p.Max - p.Min > 1e-6);
-            if (aggregated)
-            {
-                var band = new StreamGeometry();
-                using (var g = band.Open()) DrawBand(g, buckets, plot, columns, gapColumns, Y);
-                band.Freeze();
-                var fill = s.Brush.Clone();
-                fill.Opacity = 0.16;
-                dc.DrawGeometry(fill, null, band);
-            }
+            var gapColumns = Math.Max(2, Math.Max(typical * 2.5, 10) / span * columns);
             var geometry = new StreamGeometry();
             using (var g = geometry.Open())
             {
@@ -190,28 +183,30 @@ internal sealed class Chart : FrameworkElement
         }
     }
 
-    private static void DrawBand(StreamGeometryContext g, Point?[] buckets, Rect plot, int columns, double gapColumns, Func<double, double> y)
+    /// <summary>A minute from the history on disk (its time is the minute's start exactly; a reading never is).</summary>
+    private static bool IsMinute(Point p) => p.Time.Ticks % TimeSpan.TicksPerMinute == 0;
+
+    /// <summary>The points as one per minute (lowest, average, highest), each at the middle of its minute (pure).</summary>
+    public static IReadOnlyList<Point> ByMinute(IReadOnlyList<Point> points)
     {
-        // each unbroken run of columns: along the highs, back along the lows
-        var run = new List<int>();
-        void Flush()
+        var result = new List<Point>();
+        var i = 0;
+        while (i < points.Count)
         {
-            if (run.Count >= 2)
+            var minute = points[i].Time.Ticks / TimeSpan.TicksPerMinute;
+            float min = points[i].Min, max = points[i].Max;
+            double sum = 0;
+            var n = 0;
+            for (; i < points.Count && points[i].Time.Ticks / TimeSpan.TicksPerMinute == minute; i++)
             {
-                double X(int c) => plot.Left + (c + 0.5) * plot.Width / columns;
-                g.BeginFigure(new System.Windows.Point(X(run[0]), y(buckets[run[0]]!.Value.Max)), true, true);
-                foreach (var c in run.Skip(1)) g.LineTo(new System.Windows.Point(X(c), y(buckets[c]!.Value.Max)), false, false);
-                for (var i = run.Count - 1; i >= 0; i--) g.LineTo(new System.Windows.Point(X(run[i]), y(buckets[run[i]]!.Value.Min)), false, false);
+                min = Math.Min(min, points[i].Min);
+                max = Math.Max(max, points[i].Max);
+                sum += points[i].Avg;
+                n++;
             }
-            run.Clear();
+            result.Add(new Point(new DateTime(minute * TimeSpan.TicksPerMinute + TimeSpan.TicksPerMinute / 2, points[0].Time.Kind), min, (float)(sum / n), max));
         }
-        for (var c = 0; c < columns; c++)
-        {
-            if (buckets[c] is null) continue;
-            if (run.Count > 0 && c - run[^1] > gapColumns) Flush();
-            run.Add(c);
-        }
-        Flush();
+        return result;
     }
 
     /// <summary>The points per pixel column: lowest, average, highest (pure).</summary>

@@ -3,6 +3,16 @@
 What changed in each version of SenseDeck. The newest version is always on the
 [releases page](https://github.com/athathin/SenseDeck/releases/latest), and SenseDeck installs it by itself (Settings › System).
 
+## 0.2.1 (13 Dec 2026)
+
+Fixed:
+- The graphs look even: a chart with minute history shows every line by the minute (the last hour's readings, one a
+  second, made a spiky end next to smooth minutes), and a line breaks where nothing was read instead of drawing a
+  straight line across. The pale lowest-to-highest bands are gone; the box under the mouse still shows each minute's
+  lowest and highest.
+- Games › Count a program as a game: the list of programs was white with pale text in the dark theme. Lists now
+  follow the theme.
+
 ## 0.2.0 (13 Dec 2026)
 
 New:
