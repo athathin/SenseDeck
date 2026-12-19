@@ -56,8 +56,12 @@ internal sealed partial class MainWindow : Window
         InputBindings.Add(new KeyBinding(new Command(() => Go(_page)), Key.F5, ModifierKeys.None));
         InputBindings.Add(new KeyBinding(new Command(() => { _searchBox?.Focus(); _searchBox?.SelectAll(); }), Key.F, ModifierKeys.Control));
         Closing += (_, _) => SaveSize();
+        // a theme switch: the open page is made again, so the graphs, sparks and colours picked in code follow
+        Action onTheme = () => { if (IsLoaded) Go(_page); };
+        DeckUpdates.Theme.Changed += onTheme;
         Closed += (_, _) =>
         {
+            DeckUpdates.Theme.Changed -= onTheme;
             _leavePage?.Invoke();
             _leavePage = null;
             _update = null;

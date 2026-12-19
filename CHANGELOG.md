@@ -3,6 +3,13 @@
 What changed in each version of SenseDeck. The newest version is always on the
 [releases page](https://github.com/athathin/SenseDeck/releases/latest), and SenseDeck installs it by itself (Settings › System).
 
+## 0.2.2 (19 Dec 2026)
+
+Changed:
+- The theme changes at once: picking Dark, Light or Follow Windows in Settings › Appearance repaints every open window,
+  the graphs, the title bars and the tray menu straight away, with no restart. Follow Windows also follows Windows while
+  SenseDeck runs.
+
 ## 0.2.1 (13 Dec 2026)
 
 Fixed:
