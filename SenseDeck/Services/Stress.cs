@@ -1,5 +1,4 @@
 using System.Numerics;
-using LibreHardwareMonitor.Hardware;
 
 namespace SenseDeck.Services;
 

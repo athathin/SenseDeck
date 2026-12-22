@@ -1,4 +1,3 @@
-using LibreHardwareMonitor.Hardware;
 
 namespace SenseDeck.Services;
 

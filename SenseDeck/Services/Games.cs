@@ -1,6 +1,5 @@
 using System.IO;
 using System.Text.Json;
-using LibreHardwareMonitor.Hardware;
 
 namespace SenseDeck.Services;
 

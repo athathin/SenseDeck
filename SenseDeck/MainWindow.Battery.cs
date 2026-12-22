@@ -1,6 +1,5 @@
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media;
 using LibreHardwareMonitor.Hardware;
 using SenseDeck.Services;
 using Point = SenseDeck.Services.Point;

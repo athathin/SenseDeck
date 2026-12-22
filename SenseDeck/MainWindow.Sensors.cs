@@ -3,7 +3,6 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
-using System.Windows.Input;
 using System.Windows.Media;
 using SenseDeck.Services;
 
@@ -42,7 +41,6 @@ internal sealed partial class MainWindow
 {
     private readonly ObservableCollection<SensorRow> _sensorRows = [];
     private string _sensorKey = "";
-    private ListView? _sensorList;
 
     private UIElement SensorsPage()
     {
@@ -59,7 +57,6 @@ internal sealed partial class MainWindow
         Action(showAll);
 
         var list = new ListView { Margin = new Thickness(14, 0, 14, 12), ItemsSource = _sensorRows, SelectionMode = SelectionMode.Extended };
-        _sensorList = list;
         Ui.AutomationName(list, "Sensors");
         VirtualizingPanel.SetIsVirtualizing(list, true);
         VirtualizingPanel.SetVirtualizationMode(list, VirtualizationMode.Recycling);

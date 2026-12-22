@@ -12,7 +12,6 @@ namespace SenseDeck;
 /// </summary>
 internal sealed class Dialog : Window
 {
-    private int _picked = -1;
 
     private Dialog(Window? owner, string title, string message, IReadOnlyList<string> buttons, string? cancel, string mainStyle, UIElement? field = null, double width = 400)
     {
@@ -32,11 +31,10 @@ internal sealed class Dialog : Window
         Button? main = null;
         for (var i = 0; i < buttons.Count; i++)
         {
-            var index = i;
             var last = i == buttons.Count - 1;
             var b = new Button { Content = buttons[i], MinWidth = 84, Margin = new Thickness(8, 0, 0, 0), IsDefault = last };
             if (last) { b.Style = Ui.S(mainStyle); main = b; }
-            b.Click += (_, _) => { _picked = index; DialogResult = true; };
+            b.Click += (_, _) => DialogResult = true;
             row.Children.Add(b);
         }
         if (cancelButton is null && main is not null) main.IsCancel = true;
