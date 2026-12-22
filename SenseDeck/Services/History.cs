@@ -110,7 +110,12 @@ internal static class History
             using (var f = new FileStream(DayFile(day, ".bin"), FileMode.Append, FileAccess.Write, FileShare.Read))
                 data.WriteTo(f);
         }
-        catch (Exception e) { Log.Write(e, "History"); }
+        catch (Exception e)
+        {
+            Log.Write(e, "History");
+            // a name that didn't reach the disk would shift every later sensor's line: read the names again next time
+            Names.Remove(DateOnly.FromDateTime(_minute));
+        }
         Minute.Clear();
     }
 

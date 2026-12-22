@@ -3,6 +3,12 @@
 What changed in each version of SenseDeck. The newest version is always on the
 [releases page](https://github.com/athathin/SenseDeck/releases/latest), and SenseDeck installs it by itself (Settings › System).
 
+## 0.2.5 (22 Dec 2026)
+
+Fixed:
+- When the history couldn't be saved for a moment (a full disk, a locked file), later readings could show up under another sensor's name.
+- The list of past alerts can no longer be damaged when the PC turns off while it is being saved.
+
 ## 0.2.4 (22 Dec 2026)
 
 Fixed:

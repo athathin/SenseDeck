@@ -123,7 +123,12 @@ internal static class Alerts
     private static void Save(List<AlertEvent> list)
     {
         _recent = list;
-        try { File.WriteAllText(Paths.AlertLog, JsonSerializer.Serialize(list, Json)); }
+        try
+        {
+            var tmp = Paths.AlertLog + ".tmp";
+            File.WriteAllText(tmp, JsonSerializer.Serialize(list, Json));
+            File.Move(tmp, Paths.AlertLog, true);
+        }
         catch (Exception e) { Log.Write(e, "Alert log"); }
         RecentChanged?.Invoke();
     }
