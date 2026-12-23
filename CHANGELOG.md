@@ -3,6 +3,11 @@
 What changed in each version of SenseDeck. The newest version is always on the
 [releases page](https://github.com/athathin/SenseDeck/releases/latest), and SenseDeck installs it by itself (Settings › System).
 
+## 0.2.6 (23 Dec 2026)
+
+New:
+- Settings › System › Shortcuts: switches that put SenseDeck on the desktop and in the Start menu, or take it away again.
+
 ## 0.2.5 (22 Dec 2026)
 
 Fixed:
