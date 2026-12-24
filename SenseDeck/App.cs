@@ -9,6 +9,9 @@ using Forms = System.Windows.Forms;
 
 using DeckUpdates;
 
+// it can run as administrator: Windows' DLLs are never looked for next to the exe
+[assembly: System.Runtime.InteropServices.DefaultDllImportSearchPaths(System.Runtime.InteropServices.DllImportSearchPath.System32)]
+
 namespace SenseDeck;
 
 internal static class Program
@@ -16,6 +19,7 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
+        if (Admin.Harden(args)) return 0;
         Updater.Init("SenseDeck", Paths.Data, args, enabled: Environment.GetEnvironmentVariable("SENSEDECK_DATA") is not { Length: > 0 });
 
         if (args.Contains("--quit", StringComparer.OrdinalIgnoreCase)) { QuitRunning(); return 0; }
@@ -37,8 +41,8 @@ internal static class Program
             RequestShow();
             return 0;
         }
-        // CPU and RAM sensors need admin rights: ask Windows (a UAC prompt) unless it's a test copy or the user already said No
-        if (!Sensors.IsAdmin && !Paths.TestCopy && !args.Contains("--limited", StringComparer.OrdinalIgnoreCase))
+        // CPU and RAM sensors need admin rights: ask Windows (a UAC prompt) unless that's turned off (Settings › System), it's a test copy or the user already said No
+        if (!Sensors.IsAdmin && !Paths.TestCopy && Store.Current.AskAdmin && !args.Contains("--limited", StringComparer.OrdinalIgnoreCase))
         {
             mutex.ReleaseMutex();
             mutex.Dispose();
@@ -173,6 +177,11 @@ internal sealed class App(bool startHidden) : Application
         Microsoft.Win32.SystemEvents.PowerModeChanged += OnPowerSource;
         if (Store.Current.LastWeekly == default) Store.Update(x => x.LastWeekly = DateTime.Now);
         _started = DateTime.Now;
+
+        if (Sensors.IsAdmin && !Paths.TestCopy) _ = Task.Run(Services.Startup.Refresh);
+        SettingsKit.Rights = new("The CPU's temperatures, clocks and power and the RAM's temperatures can only be read as administrator.",
+            () => Store.Current.AskAdmin, on => Store.Update(x => x.AskAdmin = on), RestartAsAdmin);
+        SettingsKit.BeforeUninstall = () => { if (Services.Startup.IsOn) Services.Startup.Set(false); };
 
         CreateTray();
         ApplyPowerMode();
@@ -531,6 +540,7 @@ internal sealed class App(bool startHidden) : Application
     /// <summary>Starts again as administrator (the user is asked), then this one exits.</summary>
     public void RestartAsAdmin()
     {
+        if (Paths.TestCopy) return;   // (it would come back as the real one)
         // the new one waits ("--wait") until this one has let go of the single-instance mutex
         if (!Program.Elevate(["--wait"])) return;
         Quit();

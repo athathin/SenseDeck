@@ -75,7 +75,8 @@ internal sealed class AlertRule
 /// <summary>SenseDeck's settings.</summary>
 internal sealed class Settings
 {
-    public string Page { get; set; } = "overview";
+    /// <summary>Ask Windows for administrator rights at every start (the CPU and RAM sensors need them).</summary>
+    public bool AskAdmin { get; set; } = true;
     public double Width { get; set; } = 1180;
     public double Height { get; set; } = 780;
     public bool Maximized { get; set; }

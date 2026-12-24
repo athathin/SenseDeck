@@ -14,7 +14,7 @@
 		<ApplicationIcon>Assets\icon.ico</ApplicationIcon>
 		<ApplicationManifest>app.manifest</ApplicationManifest>
 		<StartupObject>SenseDeck.Program</StartupObject>
-		<Version>0.2.6</Version>
+		<Version>0.2.7</Version>
 		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 		<!-- the DPI awareness is in app.manifest on purpose: WPF reads it from there (WinForms is only used for the tray icon) -->
 		<NoWarn>$(NoWarn);WFO0003</NoWarn>

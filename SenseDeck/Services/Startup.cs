@@ -3,13 +3,15 @@ using System.IO;
 using System.Security;
 using System.Security.Principal;
 using System.Text;
+using DeckUpdates;
 
 namespace SenseDeck.Services;
 
 /// <summary>
 /// Starting with Windows: a scheduled task "SenseDeck" that runs "SenseDeck.exe --tray" at logon with the highest rights (so there's
 /// no UAC prompt every time and the CPU sensors work). Making or removing it needs admin rights. The task never times out and runs on
-/// battery too (a plain schtasks /Create would stop it after 3 days and skip it on battery).
+/// battery too (a plain schtasks /Create would stop it after 3 days and skip it on battery). What it starts is a copy in Program Files:
+/// the user's own copy can be changed by any program, which would then run as administrator at the next logon.
 /// </summary>
 internal static class Startup
 {
@@ -18,12 +20,19 @@ internal static class Startup
     public static bool IsOn => Schtasks($"/Query /TN \"{TaskName}\"", out _) == 0;
 
     /// <summary>Makes or removes the task; the error text when it failed.</summary>
-    public static string? Set(bool on, string exe)
+    public static string? Set(bool on)
     {
-        if (!on) return Schtasks($"/Delete /TN \"{TaskName}\" /F", out var o) == 0 || !IsOn ? null : o;
-        var xml = Path.Combine(Path.GetTempPath(), "SenseDeck-task.xml");
+        if (!on)
+        {
+            if (Schtasks($"/Delete /TN \"{TaskName}\" /F", out var o) != 0 && IsOn) return o;
+            Admin.RemoveProtectedCopy(TaskName);
+            return null;
+        }
+        // (in the protected folder: a file in %TEMP% could be changed before schtasks reads it)
+        var xml = Path.Combine(Admin.ProtectedFolder(TaskName), "task.xml");
         try
         {
+            var exe = Admin.MakeProtectedCopy(TaskName);
             File.WriteAllText(xml, Xml(exe, WindowsIdentity.GetCurrent().Name), Encoding.Unicode);
             return Schtasks($"/Create /TN \"{TaskName}\" /XML \"{xml}\" /F", out var output) == 0 ? null : output;
         }
@@ -33,6 +42,19 @@ internal static class Startup
             return e.Message;
         }
         finally { try { File.Delete(xml); } catch { } }
+    }
+
+    /// <summary>As administrator, at start: the task (also one made by an older SenseDeck) starts an up-to-date copy in Program Files, and
+    /// without a task there is no copy.</summary>
+    public static void Refresh()
+    {
+        try
+        {
+            if (Admin.IsProtectedCopy(TaskName)) return;
+            if (!IsOn) Admin.RemoveProtectedCopy(TaskName);
+            else if (Set(true) is { } error) Log.Write("Startup task: " + error);
+        }
+        catch (Exception e) { Log.Write(e, "Startup task"); }
     }
 
     /// <summary>The task, as Task Scheduler's XML.</summary>
@@ -69,7 +91,7 @@ internal static class Startup
     {
         try
         {
-            using var p = Process.Start(new ProcessStartInfo("schtasks.exe", args)
+            using var p = Process.Start(new ProcessStartInfo(Admin.SystemExe("schtasks.exe"), args)
             {
                 CreateNoWindow = true,
                 UseShellExecute = false,

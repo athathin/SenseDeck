@@ -37,7 +37,7 @@ internal sealed partial class MainWindow
                 startup.IsEnabled = !Paths.TestCopy;
                 void Changed(bool on)
                 {
-                    var error = Services.Startup.Set(on, Environment.ProcessPath!);
+                    var error = Services.Startup.Set(on);
                     if (error is not null) Dialog.Tell(K.Open ?? this, "Couldn't change it", error);
                 }
                 startup.Checked += (_, _) => Changed(true);
@@ -272,7 +272,7 @@ internal sealed partial class MainWindow
         try
         {
             Directory.CreateDirectory(path);
-            Process.Start(new ProcessStartInfo("explorer.exe", "\"" + path + "\"") { UseShellExecute = true });
+            Process.Start(new ProcessStartInfo(DeckUpdates.Admin.Explorer, "\"" + path + "\"") { UseShellExecute = true });
         }
         catch (Exception e) { Log.Write(e, "Open folder"); }
     }

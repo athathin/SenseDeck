@@ -71,7 +71,7 @@ internal sealed partial class MainWindow : Window
             if (!IsVisible) SaveSize();
             else if (Sensors.Ready) OnReading(Sensors.Current);
         };
-        Loaded += (_, _) => Go(Pages.Any(p => p.Page == s.Page) ? s.Page : "overview");
+        Loaded += (_, _) => Go("overview");   // always the first page: a window closed to the tray is a new one when it's opened again
     }
 
     private void SaveSize() => Store.Update(x =>
@@ -170,7 +170,7 @@ internal sealed partial class MainWindow : Window
         if (App.Limited)
         {
             text = "SenseDeck isn't running as administrator, so the CPU's temperatures, clocks and power and the RAM's temperatures can't be read.";
-            if (!Paths.TestCopy) action = Ui.Button(G.Shield, "Restart as admin", () => App.Current.RestartAsAdmin(), "AccentButton");
+            if (!Paths.TestCopy) action = Ui.Button(G.Shield, DeckUpdates.SettingsKit.RestartAsAdmin, () => App.Current.RestartAsAdmin(), "AccentButton");
         }
         else if (!Sensors.HasDriver)
             text = "The PawnIO driver isn't installed, so the CPU's temperatures, clocks and power and the RAM's temperatures can't be read. Its installer is at pawnio.eu.";
@@ -206,7 +206,6 @@ internal sealed partial class MainWindow : Window
         }
         if (page != "graphs" || sensor is not null) _graphWindow = null;
         _page = page;
-        if (Store.Current.Page != page) Store.Update(x => x.Page = page);
         foreach (var b in _navButtons)
         {
             var on = (string)b.Tag == page;
