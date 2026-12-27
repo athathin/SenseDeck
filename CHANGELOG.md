@@ -3,6 +3,11 @@
 What changed in each version of SenseDeck. The newest version is always on the
 [releases page](https://github.com/athathin/SenseDeck/releases/latest), and SenseDeck installs it by itself (Settings › System).
 
+## 0.2.8 (27 Dec 2026)
+
+Fixed:
+- A settings or data file that another program holds open for a moment no longer makes SenseDeck start empty, and a damaged one is kept as a copy.
+
 ## 0.2.7 (24 Dec 2026)
 
 Security:

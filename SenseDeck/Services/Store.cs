@@ -173,7 +173,7 @@ internal static class Store
         try
         {
             if (File.Exists(Paths.Settings))
-                return JsonSerializer.Deserialize<Settings>(File.ReadAllText(Paths.Settings)) ?? new Settings();
+                return DeckUpdates.SafeFile.Load(Paths.Settings, f => JsonSerializer.Deserialize<Settings>(File.ReadAllText(f))) ?? new Settings();
         }
         catch (Exception e) { Log.Write(e, "Settings"); }
         return new Settings();
@@ -227,7 +227,7 @@ internal sealed class JsonFile<T>(string name) where T : class, new()
     {
         try
         {
-            if (File.Exists(FilePath)) return JsonSerializer.Deserialize<T>(File.ReadAllText(FilePath)) ?? new T();
+            if (File.Exists(FilePath)) return DeckUpdates.SafeFile.Load(FilePath, f => JsonSerializer.Deserialize<T>(File.ReadAllText(f))) ?? new T();
         }
         catch (Exception e) { Log.Write(e, name); }
         return new T();

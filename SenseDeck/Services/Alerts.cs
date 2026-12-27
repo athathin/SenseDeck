@@ -102,7 +102,7 @@ internal static class Alerts
             {
                 try
                 {
-                    _recent = File.Exists(Paths.AlertLog) ? JsonSerializer.Deserialize<List<AlertEvent>>(File.ReadAllText(Paths.AlertLog)) ?? [] : [];
+                    _recent = File.Exists(Paths.AlertLog) ? DeckUpdates.SafeFile.Load(Paths.AlertLog, f => JsonSerializer.Deserialize<List<AlertEvent>>(File.ReadAllText(f))) ?? [] : [];
                 }
                 catch (Exception e) { Log.Write(e, "Alert log"); _recent = []; }
             }
